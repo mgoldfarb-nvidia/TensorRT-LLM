@@ -401,7 +401,8 @@ class TokenInPullTokenBackPush:
                     MAX_SLOT_C: cutlass.Constexpr[
                         int] = num_tokens * self.num_topk
                     elem_off = ((local_expert * Int32(self.world_size) + Int32(
-                        self.local_rank)) * Int32(MAX_SLOT_C) + slot) * Int32(4)
+                        peer_rank_ptr_mapper.rank_idx)) * Int32(MAX_SLOT_C) +
+                                slot) * Int32(4)
                     peer_addr = peer_rank_ptr_mapper.map(
                         src_token_topk_idx.iterator.toint(),
                         dst_rank,
@@ -456,7 +457,7 @@ class TokenInPullTokenBackPush:
                     )
                     token_count_u32 = Int32(status_u64 & Int64(0xFFFFFFFF))
                     erc_local_base = expert_recv_count.iterator.toint()
-                    erc_elem_off = (Int32(self.local_rank) *
+                    erc_elem_off = (Int32(peer_rank_ptr_mapper.rank_idx) *
                                     Int32(self.num_experts_per_rank) +
                                     dst_local_expert) * Int32(8)
                     erc_peer_addr = peer_rank_ptr_mapper.map(
